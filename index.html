@@ -273,6 +273,66 @@
     background:#000;
   }
   .feed-screen img{width:100%; height:100%; object-fit:cover; opacity:.92;}
+  /* the viewport is always dark, so its overlays keep the dark-mode cyan in light mode too */
+  .feed-screen{--accent:#3FD0FF; background:#05070A;}
+
+  /* 3D CAD viewer (cad-viewer.js); without WebGL the photo stays */
+  .cad-canvas{position:absolute; inset:0; width:100%; height:100%; display:none; cursor:grab;}
+  .cad-canvas.grabbing{cursor:grabbing;}
+  .cad-ready .cad-canvas{display:block;}
+  .cad-ready .cad-fallback{display:none;}
+  .cad-readout, .cad-open, .model-tabs{display:none;}
+  .cad-ready .cad-readout, .cad-ready .model-tabs{display:flex;}
+  .cad-ready .cad-open:not([hidden]){display:inline-flex;}
+  .cad-readout{
+    position:absolute; left:14px; bottom:12px;
+    flex-direction:column; gap:1px;
+    pointer-events:none;
+  }
+  .cad-name{font-family:var(--font-head); font-weight:600; font-size:16px; color:#E8EDF5; line-height:1.2;}
+  .cad-dims{font-family:var(--font-mono); font-size:11px; letter-spacing:.04em; color:#9AA6B8; font-variant-numeric:tabular-nums;}
+  .cad-open{
+    position:absolute; right:12px; bottom:12px;
+    align-items:center; gap:6px;
+    font-family:var(--font-mono); font-size:11.5px;
+    color:#3FD0FF; background:rgba(5,7,10,.72);
+    border:1px solid rgba(63,208,255,.35); border-radius:var(--r-sm);
+    padding:7px 11px; cursor:pointer;
+    transition:border-color .2s, background .2s;
+  }
+  .cad-open:hover{border-color:#3FD0FF; background:rgba(63,208,255,.1);}
+  .cad-status{
+    position:absolute; left:50%; top:50%; transform:translate(-50%,-50%); margin:0;
+    font-family:var(--font-mono); font-size:12px; color:#9AA6B8; white-space:nowrap;
+  }
+  .cad-status.error{color:#E8EDF5; white-space:normal; text-align:center; width:80%;}
+  .cad-retry{
+    font:inherit; color:#3FD0FF; background:none; border:0; padding:4px 2px; cursor:pointer;
+    text-decoration:underline; text-underline-offset:.2em;
+  }
+  .scanline.driven{animation:none; top:0;}
+
+  /* model switcher under the viewport; the bar fills until the next model */
+  .model-tab{
+    position:relative; overflow:hidden;
+    font-family:var(--font-mono); font-size:11.5px;
+    color:var(--text-soft);
+    border:1px solid var(--border);
+    background:var(--surface);
+    padding:6px 12px;
+    border-radius:999px;
+    white-space:nowrap;
+    cursor:pointer;
+    transition:border-color .2s, color .2s, background .2s;
+  }
+  .model-tab:hover{border-color:var(--border-strong); color:var(--text);}
+  .model-tab[aria-pressed="true"]{color:var(--accent); border-color:rgba(63,208,255,.35); background:rgba(63,208,255,.06);}
+  .model-tab::after{
+    content:""; position:absolute; left:12px; right:12px; bottom:3px; height:1px;
+    background:currentColor; opacity:.7;
+    transform:scaleX(var(--p, 0)); transform-origin:left;
+  }
+  [data-theme="light"] .model-tab[aria-pressed="true"]{border-color:rgba(3,105,161,.35); background:rgba(3,105,161,.06);}
   .scanline{
     position:absolute; left:0; right:0; height:2px;
     background:linear-gradient(90deg, transparent, var(--accent), transparent);
@@ -281,13 +341,15 @@
   }
   @keyframes scan{0%{top:0;} 100%{top:100%;}}
   .bbox{
-    position:absolute;
+    position:absolute; left:0; top:0;
     border:2px solid var(--accent);
     border-radius:6px;
-    background:rgba(63,208,255,.06);
-    transition:left .25s ease, top .25s ease, width .25s ease, height .25s ease;
+    background:rgba(63,208,255,.04);
     pointer-events:none;
+    opacity:0;
+    transition:opacity .35s ease;
   }
+  .bbox.on{opacity:1;}
   .bbox-label{
     position:absolute; top:-24px; left:-2px;
     font-family:var(--font-mono); font-size:11px; font-weight:700;
@@ -1145,21 +1207,25 @@
     <div class="feed" id="feed">
       <div class="feed-top">
         <span class="rec">LIVE</span>
-        <span>cam_01 · mediapipe · 30fps</span>
+        <span id="cadHint">cad_01 · onshape</span>
       </div>
       <div class="feed-screen" id="feedScreen">
-        <img src="images/CV.gif" alt="LazerGraft mid-air drawing demo">
-        <div class="scanline"></div>
-        <div class="bbox" id="bbox" style="left:30%; top:28%; width:38%; height:44%;">
-          <span class="bbox-label" id="bboxLabel">hand · 0.97</span>
+        <img class="cad-fallback" src="images/edu1.jpg" alt="EDUBin, the AI-powered recycling bin">
+        <canvas class="cad-canvas" id="cadCanvas" role="img" aria-label="3D model viewer"></canvas>
+        <div class="scanline" id="scanline"></div>
+        <div class="bbox" id="bbox" aria-hidden="true">
+          <span class="bbox-label" id="bboxLabel"></span>
         </div>
+        <div class="cad-readout">
+          <span class="cad-name" id="cadName"></span>
+          <span class="cad-dims" id="cadDims"></span>
+        </div>
+        <button type="button" class="cad-open" id="cadOpen" hidden>Case study
+          <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 17L17 7M8 7h9v9"/></svg>
+        </button>
+        <p class="cad-status" id="cadStatus" role="status" hidden></p>
       </div>
-      <div class="feed-bottom">
-        <span class="chip accent">Computer Vision</span>
-        <span class="chip">Electronics</span>
-        <span class="chip">CAD</span>
-        <span class="chip">Deep Learning</span>
-      </div>
+      <div class="feed-bottom model-tabs" id="cadTabs" role="group" aria-label="Choose a 3D model"></div>
       <a href="Matthew_Hema_Resume.pdf" class="feed-resume" download>
         <span class="feed-resume-label">
           <svg class="feed-resume-icon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 4v12M6 10l6 6 6-6M5 20h14"/></svg>
@@ -1715,22 +1781,6 @@
     })();
   }
 
-  /* ---- Detection box follows the cursor over the hero feed ---- */
-  var screen = document.getElementById('feedScreen');
-  var bbox = document.getElementById('bbox');
-  var bboxLabel = document.getElementById('bboxLabel');
-  screen.addEventListener('mousemove', function(e){
-    var r = screen.getBoundingClientRect();
-    var x = (e.clientX - r.left) / r.width, y = (e.clientY - r.top) / r.height;
-    var w = 34, h = 40;
-    bbox.style.left = Math.min(Math.max(x * 100 - w / 2, 2), 98 - w) + '%';
-    bbox.style.top = Math.min(Math.max(y * 100 - h / 2, 8), 98 - h) + '%';
-    bboxLabel.textContent = 'hand · 0.' + (90 + Math.floor(Math.random() * 9));
-  });
-  screen.addEventListener('mouseleave', function(){
-    bbox.style.left = '30%'; bbox.style.top = '28%';
-  });
-
   /* ---- Count-up stats ---- */
   var projCount = document.getElementById('projCount');
   if (projCount) projCount.setAttribute('data-count', PROJECTS.filter(function(p){ return !p.placeholder; }).length);
@@ -1860,6 +1910,13 @@
   resize();
 })();
 </script>
+<script type="importmap">
+{ "imports": {
+  "three": "https://cdn.jsdelivr.net/npm/three@0.169.0/build/three.module.js",
+  "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.169.0/examples/jsm/"
+} }
+</script>
+<script type="module" src="cad-viewer.js"></script>
 <script src="effect.js" defer></script>
 <script src="cv-hover.js" defer></script>
 
