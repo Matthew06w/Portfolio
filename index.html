@@ -742,6 +742,7 @@
   .spec:first-child{border-top:none;}
   .spec dt{font-family:var(--font-mono); font-size:11.5px; color:var(--text-faint); padding-top:2px; letter-spacing:.03em;}
   .spec dd{margin:0; color:var(--text);}
+  .m-breakdown{margin-right:22px;}
   .m-link{
     display:inline-flex; align-items:center; gap:8px;
     margin-top:22px;
@@ -1724,9 +1725,9 @@
     document.getElementById('mSpecs').innerHTML = p.specs.map(function(s){
       return '<div class="spec"><dt>' + esc(s[0].toUpperCase()) + '</dt><dd>' + esc(s[1]) + '</dd></div>';
     }).join('');
-    document.getElementById('mLink').innerHTML = p.link
-      ? '<a class="m-link" href="' + esc(p.link.href) + '" target="_blank" rel="noopener noreferrer">' + esc(p.link.text) + ' ' + ARROW + '</a>'
-      : '';
+    document.getElementById('mLink').innerHTML =
+      (p.breakdown ? '<a class="m-link m-breakdown" href="breakdown.html?p=' + encodeURIComponent(p.breakdown) + '">3D engineering breakdown ' + ARROW + '</a>' : '') +
+      (p.link ? '<a class="m-link" href="' + esc(p.link.href) + '" target="_blank" rel="noopener noreferrer">' + esc(p.link.text) + ' ' + ARROW + '</a>' : '');
     mThumbs.innerHTML = p.images.length > 1 ? p.images.map(function(im, i){
       return '<button class="thumb' + (im.youtube ? ' is-video' : '') + '" data-i="' + i + '" aria-label="' + esc(im.label) + '">' + thumbInner(im) + '</button>';
     }).join('') : '';

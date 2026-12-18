@@ -11,6 +11,7 @@ var PROJECTS = [
     id: 'edubin',
     date: '2026-03', // YYYY-MM, used to sort the grid newest first
     featured: true,
+    breakdown: 'edubin',   // id in assets/breakdowns.js: adds a "3D engineering breakdown" link to the popup
     title: 'EDUBin',
     subtitle: 'AI-Powered Recycling Educational Tool',
     type: 'Group project · Oct 2025 – Mar 2026',
