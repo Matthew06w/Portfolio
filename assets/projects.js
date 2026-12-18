@@ -204,10 +204,10 @@ var PROJECTS = [
   },
   {
     id: 'visioncap',
-    date: '2023-01',
+    date: '2023-05',
     title: 'VisionCap',
     subtitle: 'Artificial vision for visually impaired people',
-    type: 'Project · 2023',
+    type: 'Project · May 2023',
     tags: ['Hardware'],
     images: [
       { src: 'images/vc1.jpg', label: 'Photo 1' },
@@ -226,10 +226,10 @@ var PROJECTS = [
   },
   {
     id: 'bemyeducation',
-    date: '2023-01',
+    date: '2023-09',
     title: 'BEMYEDUCATION',
     subtitle: 'Education for all students',
-    type: 'Hackathon project · 2023',
+    type: 'Hackathon project · Sep 2023',
     tags: ['Software'],
     badge: 'Winner',
     images: [
@@ -244,6 +244,7 @@ var PROJECTS = [
     awards: ['Winner, School Hackathon 2023'],
     specs: [
       ['Project type', 'Hackathon project'],
+      ['My role', 'UI/UX design, front-end and back-end development, and pitching to the judges'],
       ['Result', 'Won the School Hackathon 2023'],
       ['Goal', 'Make study resources easy to find for every student'],
       ['Features', 'Resource search by subject and grade, student reward system']
@@ -269,6 +270,7 @@ var PROJECTS = [
     ],
     specs: [
       ['Project type', 'Group project, DGIS 2026 proposal'],
+      ['My role', 'Research into pressure injuries and existing solutions, the proposal slides and the pitch'],
       ['Goal', 'Prevent pressure injuries by repositioning patients automatically'],
       ['Presented at', 'Chongqing University, China']
     ],
@@ -298,6 +300,7 @@ var PROJECTS = [
     ],
     specs: [
       ['Project type', 'Competition, team of 2 (CK FASTCODE)'],
+      ['My role', 'Worked through every problem together with my teammate'],
       ['Result', '1st place, 9/10 solved, 3 first solves']
     ]
   },
@@ -346,6 +349,7 @@ var PROJECTS = [
     awards: ['Winner, ThEP Hackathon Season 2 (20,000 Baht prize)'],
     specs: [
       ['Project type', 'Hackathon, team of 3'],
+      ['My role', 'CAD and building the unit, the CO₂ absorption calculations, and the pitch'],
       ['Event', 'ThEP Hackathon Season 2, 19th Siam Physics Congress (SPC 2024)'],
       ['Organizer', 'Thailand Center of Excellence in Physics (ThEP)'],
       ['Goal', 'Capture CO₂ by cultivating algae'],

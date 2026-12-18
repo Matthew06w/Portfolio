@@ -1,5 +1,10 @@
 ~$*
-Resume.docx
 .vscode/
 *.HEIC
 *.heic
+
+# private resume sources (only the PDF is published)
+resume/
+
+# raw CAD exports too big for the web (GitHub limit is 100 MB)
+models/Verdian - 02.glb
